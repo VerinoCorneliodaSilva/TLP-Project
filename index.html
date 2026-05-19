@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portal de Notícias do Instituto Politécnico Industrial de Luanda - IPIL NEWS">
+  <title>IPIL NEWS – Portal de Notícias do IPIL</title>
+  <link rel="stylesheet" href="assets/css/estilo.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23E87722'/><text x='50' y='68' text-anchor='middle' font-size='50' font-family='serif' font-weight='800' fill='white'>I</text></svg>">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOADING
+════════════════════════════════════════════ -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <p style="color:var(--texto-medio);font-size:0.9rem">A carregar IPIL NEWS...</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOASTS
+════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL DE AUTENTICAÇÃO
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-auth">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-titulo">🔐 Acesso ao Portal</span>
+      <button class="modal-fechar" onclick="fecharModalAuth()">✕</button>
+    </div>
+    <div class="modal-corpo">
+      <div class="auth-tabs">
+        <div class="auth-tab ativo" data-tab="login" onclick="mudarTab('login')">Entrar</div>
+        <div class="auth-tab" data-tab="registar" onclick="mudarTab('registar')">Criar Conta</div>
+      </div>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <div class="auth-form ativo" id="form-login">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="login-email" class="form-control" placeholder="o.seu@email.ao">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha</label>
+          <input type="password" id="login-senha" class="form-control" placeholder="••••••••" onkeypress="if(event.key==='Enter')fazerLogin()">
+        </div>
+        <div style="background:var(--creme);border-radius:var(--border-radius);padding:12px 14px;font-size:0.82rem;color:var(--texto-medio);margin-bottom:16px;">
+          <strong>Contas de teste:</strong><br>
+          Admin: <code>admin@ipil.ao</code> / <code>password</code><br>
+          Editor: <code>editor@ipil.ao</code> / <code>password</code>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-login-submit" onclick="fazerLogin()">Entrar</button>
+      </div>
+
+      <!-- FORMULÁRIO DE REGISTO -->
+      <div class="auth-form" id="form-registar">
+        <div class="form-group">
+          <label class="form-label">Nome completo</label>
+          <input type="text" id="reg-nome" class="form-control" placeholder="O seu nome">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="o.seu@email.ao">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Senha</label>
+            <input type="password" id="reg-senha" class="form-control" placeholder="Mínimo 6 caracteres">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmar Senha</label>
+            <input type="password" id="reg-confirma" class="form-control" placeholder="Repetir senha">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-reg-submit" onclick="fazerRegistar()">Criar Conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SITE PRINCIPAL
+════════════════════════════════════════════ -->
+<div id="site-principal">
+
+  <!-- ── HEADER ── -->
+  <header id="header">
+    <!-- Barra superior -->
+    <div class="navbar-top">
+      <div class="container">
+        <div class="info-items">
+          <span>📧 info@ipil.ao</span>
+          <span>📞 +244 222 000 000</span>
+          <span>📍 Luanda, Angola</span>
+        </div>
+        <div class="info-items">
+          <span id="hora-atual"></span>
+          <span>Portal Académico</span>
+        </div>
+      </div>
+    </div>
+    <!-- Navbar principal -->
+    <div class="navbar-main">
+      <div class="container">
+        <a href="#" class="logo-area" onclick="navegarPara('inicio')">
+          <div class="logo-icon">I</div>
+          <div class="logo-text">
+            <div class="titulo">IPIL <span>NEWS</span></div>
+            <div class="sub">Instituto Politécnico Industrial de Luanda</div>
+          </div>
+        </a>
+
+        <div id="hamburger" class="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </div>
+
+        <nav class="main-nav">
+          <ul>
+            <li><a href="#" data-pagina="inicio" onclick="navegarPara('inicio')">Início</a></li>
+            <li><a href="#" data-pagina="noticias" onclick="navegarPara('noticias')">Notícias</a></li>
+            <li><a href="#" data-pagina="eventos" onclick="navegarPara('eventos')">Eventos</a></li>
+            <li><a href="#" data-pagina="artigos" onclick="navegarPara('artigos')">Artigos</a></li>
+            <li><a href="#" data-pagina="actividades" onclick="navegarPara('actividades')">Actividades</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions" id="nav-actions">
+          <button class="btn-login" onclick="abrirModalAuth()">Entrar / Registar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── PÁGINAS ── -->
+
+  <!-- PÁGINA: INÍCIO -->
+  <div class="pagina" id="pagina-inicio">
+
+    <!-- Hero / Destaques -->
+    <section id="hero">
+      <div class="container-lg">
+        <div id="hero-conteudo">
+          <div style="text-align:center;padding:60px;color:rgba(255,255,255,0.5)">
+            <div class="spinner" style="margin:0 auto 16px;border-color:rgba(255,255,255,0.2);border-top-color:var(--laranja)"></div>
+            <p>A carregar destaques...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notícias recentes -->
+    <section class="secao">
+      <div class="container">
+        <div class="secao-header">
+          <h2 class="secao-titulo"><span></span>Últimas Notícias</h2>
+          <a href="#" class="ver-todos" onclick="navegarPara('noticias')">Ver todas →</a>
+        </div>
+        <div id="grid-noticias-inicio" class="grid-noticias">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eventos -->
+    <section class="secao secao-alt">
+      <div class="container">
+        <div class="secao-header">
+          <h2 class="secao-titulo"><span></span>Próximos Eventos</h2>
+          <a href="#" class="ver-todos" onclick="navegarPara('eventos')">Ver todos →</a>
+        </div>
+        <div id="grid-eventos-inicio" style="display:flex;flex-direction:column;gap:16px;max-width:760px">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Artigos e Actividades -->
+    <section class="secao secao-creme">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px">
+          <div>
+            <div class="secao-header">
+              <h2 class="secao-titulo"><span></span>Artigos</h2>
+              <a href="#" class="ver-todos" onclick="navegarPara('artigos')">Ver todos →</a>
+            </div>
+            <div id="grid-artigos-inicio" style="display:flex;flex-direction:column;gap:14px">
+              <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="secao-header">
+              <h2 class="secao-titulo"><span></span>Actividades</h2>
+              <a href="#" class="ver-todos" onclick="navegarPara('actividades')">Ver todas →</a>
+            </div>
+            <div id="grid-actividades-inicio" style="display:flex;flex-direction:column;gap:14px">
+              <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre a instituição -->
+    <section class="secao" style="background:linear-gradient(135deg,var(--castanho),var(--texto-escuro));color:white">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center">
+          <div>
+            <div style="color:var(--laranja-claro);font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px">Sobre o IPIL</div>
+            <h2 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;margin-bottom:16px;line-height:1.3">Formando os Profissionais que Angola Precisa</h2>
+            <p style="color:rgba(255,255,255,0.75);line-height:1.8;margin-bottom:20px">O Instituto Politécnico Industrial de Luanda é uma instituição de referência no ensino técnico e profissional em Angola, formando há mais de 40 anos os quadros técnicos que impulsionam o desenvolvimento do país.</p>
+            <div style="display:flex;gap:30px;margin-bottom:24px">
+              <div style="text-align:center">
+                <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--laranja-claro)">40+</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.6)">Anos de existência</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--laranja-claro)">5K+</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.6)">Graduados</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;color:var(--laranja-claro)">12</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.6)">Cursos técnicos</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="navegarPara('sobre')">Saber mais →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:var(--border-radius-lg);padding:22px;text-align:center">
+              <div style="font-size:2.5rem;margin-bottom:10px">🔬</div>
+              <div style="font-weight:600;color:white;margin-bottom:6px">Laboratórios Modernos</div>
+              <div style="font-size:0.82rem;color:rgba(255,255,255,0.55)">Equipamentos de última geração para formação prática</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:var(--border-radius-lg);padding:22px;text-align:center">
+              <div style="font-size:2.5rem;margin-bottom:10px">🌍</div>
+              <div style="font-weight:600;color:white;margin-bottom:6px">Parcerias Internacionais</div>
+              <div style="font-size:0.82rem;color:rgba(255,255,255,0.55)">Cooperação com instituições de referência mundial</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:var(--border-radius-lg);padding:22px;text-align:center">
+              <div style="font-size:2.5rem;margin-bottom:10px">👨‍🏫</div>
+              <div style="font-weight:600;color:white;margin-bottom:6px">Docentes Qualificados</div>
+              <div style="font-size:0.82rem;color:rgba(255,255,255,0.55)">Corpo docente experiente e especializado</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:var(--border-radius-lg);padding:22px;text-align:center">
+              <div style="font-size:2.5rem;margin-bottom:10px">💼</div>
+              <div style="font-weight:600;color:white;margin-bottom:6px">Alta Empregabilidade</div>
+              <div style="font-size:0.82rem;color:rgba(255,255,255,0.55)">78% dos graduados empregados em 6 meses</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /pagina-inicio -->
+
+  <!-- PÁGINA: NOTÍCIAS -->
+  <div class="pagina" id="pagina-noticias">
+    <div style="background:linear-gradient(135deg,var(--laranja),var(--castanho));padding:40px 0;color:white">
+      <div class="container">
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;margin-bottom:6px">📰 Notícias</h1>
+        <p style="opacity:0.85">Acompanhe as últimas notícias do IPIL</p>
+      </div>
+    </div>
+    <div class="secao">
+      <div class="container">
+        <div class="filtros-bar">
+          <button class="filtro-btn ativo" onclick="setFiltroCategoria('','noticias',this)">Todas</button>
+          <div id="filtros-cats-noticias"></div>
+          <div class="search-bar">
+            <input type="text" id="input-busca" placeholder="Pesquisar notícias...">
+            <button onclick="realizarBusca()">🔍</button>
+          </div>
+        </div>
+        <div id="lista-noticias">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+        <div id="paginacao-noticias"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA: EVENTOS -->
+  <div class="pagina" id="pagina-eventos">
+    <div style="background:linear-gradient(135deg,#2E86AB,#1a5276);padding:40px 0;color:white">
+      <div class="container">
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;margin-bottom:6px">🗓️ Eventos</h1>
+        <p style="opacity:0.85">Calendário de eventos e actividades académicas</p>
+      </div>
+    </div>
+    <div class="secao">
+      <div class="container">
+        <div id="lista-eventos">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+        <div id="paginacao-eventos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA: ARTIGOS -->
+  <div class="pagina" id="pagina-artigos">
+    <div style="background:linear-gradient(135deg,var(--castanho-medio),var(--castanho));padding:40px 0;color:white">
+      <div class="container">
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;margin-bottom:6px">📝 Artigos</h1>
+        <p style="opacity:0.85">Opinião, análises e estudos da comunidade IPIL</p>
+      </div>
+    </div>
+    <div class="secao">
+      <div class="container">
+        <div id="lista-artigos">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+        <div id="paginacao-artigos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA: ACTIVIDADES -->
+  <div class="pagina" id="pagina-actividades">
+    <div style="background:linear-gradient(135deg,#27AE60,#1a7a42);padding:40px 0;color:white">
+      <div class="container">
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:800;margin-bottom:6px">🎯 Actividades</h1>
+        <p style="opacity:0.85">Actividades e iniciativas do IPIL</p>
+      </div>
+    </div>
+    <div class="secao">
+      <div class="container">
+        <div id="lista-actividades">
+          <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+        </div>
+        <div id="paginacao-actividades"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA: ARTIGO COMPLETO -->
+  <div class="pagina" id="pagina-artigo">
+    <div id="artigo-conteudo">
+      <div class="estado-vazio"><div class="spinner" style="margin:0 auto"></div></div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-sobre">
+          <a href="#" class="logo-area" onclick="navegarPara('inicio')" style="margin-bottom:14px;display:inline-flex">
+            <div class="logo-icon" style="width:40px;height:40px;font-size:1.2rem">I</div>
+            <div class="logo-text">
+              <div class="titulo" style="font-size:1.3rem">IPIL <span>NEWS</span></div>
+              <div class="sub" style="color:rgba(255,255,255,0.45)">Portal de Notícias</div>
+            </div>
+          </a>
+          <p>O portal oficial de notícias, eventos, artigos e actividades do Instituto Politécnico Industrial de Luanda.</p>
+        </div>
+        <div>
+          <div class="footer-titulo">Navegação</div>
+          <ul class="footer-links">
+            <li><a href="#" onclick="navegarPara('inicio')">Início</a></li>
+            <li><a href="#" onclick="navegarPara('noticias')">Notícias</a></li>
+            <li><a href="#" onclick="navegarPara('eventos')">Eventos</a></li>
+            <li><a href="#" onclick="navegarPara('artigos')">Artigos</a></li>
+            <li><a href="#" onclick="navegarPara('actividades')">Actividades</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-titulo">Categorias</div>
+          <ul class="footer-links" id="nav-categorias"></ul>
+        </div>
+        <div>
+          <div class="footer-titulo">Contactos</div>
+          <ul class="footer-contacto">
+            <li><span>📍</span><span>Rua Principal, Luanda, Angola</span></li>
+            <li><span>📞</span><span>+244 222 000 000</span></li>
+            <li><span>📧</span><span>info@ipil.ao</span></li>
+            <li><span>🕐</span><span>Seg–Sex: 7h30–17h00</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2025 IPIL NEWS – Instituto Politécnico Industrial de Luanda. Todos os direitos reservados.</span>
+        <span>Desenvolvido pelo Departamento de Informática do IPIL</span>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /site-principal -->
+
+<!-- ═══════════════════════════════════════════
+     PAINEL ADMINISTRADOR
+════════════════════════════════════════════ -->
+<div id="painel-admin">
+  <div class="admin-layout">
+
+    <!-- Sidebar Admin -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-logo">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="logo-icon" style="width:38px;height:38px;font-size:1.1rem">I</div>
+          <span style="color:white;font-weight:800;font-family:'Playfair Display',serif">IPIL NEWS</span>
+        </div>
+        <div class="nome" id="admin-user-nome">Administrador</div>
+        <div class="role" id="admin-user-role">admin</div>
+      </div>
+
+      <div class="admin-nav-item ativo" data-pagina="dashboard" onclick="carregarAdminPagina('dashboard')">
+        <span class="icone">📊</span> Dashboard
+      </div>
+      <div class="admin-nav-item" data-pagina="publicacoes" onclick="carregarAdminPagina('publicacoes')">
+        <span class="icone">📰</span> Publicações
+      </div>
+      <div class="admin-nav-item" data-pagina="nova-pub" onclick="carregarAdminPagina('nova-pub')">
+        <span class="icone">✏️</span> Nova Publicação
+      </div>
+      <div class="admin-nav-item admin-only" data-pagina="utilizadores" onclick="carregarAdminPagina('utilizadores')">
+        <span class="icone">👥</span> Utilizadores
+      </div>
+
+      <div style="margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.1);">
+        <div class="admin-nav-item" onclick="fecharAdmin()" style="color:rgba(255,255,255,0.6)">
+          <span class="icone">🌐</span> Ver Portal
+        </div>
+        <div class="admin-nav-item" onclick="fazerLogout()" style="color:#e87070">
+          <span class="icone">🚪</span> Sair
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Admin -->
+    <main class="admin-conteudo">
+
+      <!-- Dashboard -->
+      <div class="admin-pagina ativa" id="admin-dashboard">
+        <div class="admin-titulo">Dashboard 📊</div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icone laranja">📰</div>
+            <div>
+              <div class="stat-valor" id="stat-pubs">–</div>
+              <div class="stat-label">Publicações</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icone castanho">👥</div>
+            <div>
+              <div class="stat-valor" id="stat-users">–</div>
+              <div class="stat-label">Utilizadores</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icone azul">👁</div>
+            <div>
+              <div class="stat-valor" id="stat-views">–</div>
+              <div class="stat-label">Visualizações</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icone verde">🗓️</div>
+            <div>
+              <div class="stat-valor" id="stat-eventos">–</div>
+              <div class="stat-label">Eventos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabela-wrapper">
+          <div class="tabela-header">
+            <h3>Publicações Recentes</h3>
+            <button class="btn btn-primary btn-sm" onclick="carregarAdminPagina('nova-pub')">+ Nova Publicação</button>
+          </div>
+          <div class="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Tipo</th>
+                  <th>Data</th>
+                  <th>Visualizações</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recentes">
+                <tr><td colspan="4" style="text-align:center;padding:20px">A carregar...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publicações -->
+      <div class="admin-pagina" id="admin-publicacoes">
+        <div class="admin-titulo">
+          Publicações
+          <button class="btn btn-primary btn-sm" onclick="prepararFormPub()">+ Nova Publicação</button>
+        </div>
+        <div style="margin-bottom:16px">
+          <input type="text" id="input-busca-admin-pubs" class="form-control" placeholder="🔍 Pesquisar publicações..." style="max-width:350px">
+        </div>
+        <div class="tabela-wrapper">
+          <div class="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Tipo</th>
+                  <th>Categoria</th>
+                  <th>Autor</th>
+                  <th>Data</th>
+                  <th>Acções</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-publicacoes">
+                <tr><td colspan="6" style="text-align:center;padding:30px">A carregar...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nova / Editar Publicação -->
+      <div class="admin-pagina" id="admin-nova-pub">
+        <div class="admin-titulo" id="admin-nova-pub-titulo">Nova Publicação</div>
+        <div style="background:var(--branco);border-radius:var(--border-radius-lg);padding:28px;box-shadow:var(--sombra-card)">
+          <form id="form-nova-pub" enctype="multipart/form-data">
+            <input type="hidden" id="form-pub-id" name="id">
+            <div class="form-row">
+              <div class="form-group" style="grid-column:1/-1">
+                <label class="form-label">Título *</label>
+                <input type="text" id="form-pub-titulo" name="titulo" class="form-control" placeholder="Título da publicação" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tipo *</label>
+                <select id="form-pub-tipo" name="tipo" class="form-control">
+                  <option value="noticia">📰 Notícia</option>
+                  <option value="evento">🗓️ Evento</option>
+                  <option value="artigo">📝 Artigo</option>
+                  <option value="actividade">🎯 Actividade</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Categoria</label>
+                <select id="form-pub-cat" name="categoria_id" class="form-control">
+                  <option value="">-- Sem categoria --</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Data do Evento (se aplicável)</label>
+                <input type="date" name="data_evento" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Local do Evento</label>
+                <input type="text" name="local_evento" class="form-control" placeholder="Local do evento">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Resumo</label>
+              <textarea name="resumo" id="form-pub-resumo" class="form-control" rows="3" placeholder="Breve descrição da publicação (aparece nos cards)"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Conteúdo *</label>
+              <textarea name="conteudo" id="form-pub-conteudo" class="form-control" rows="12" placeholder="Conteúdo completo da publicação (pode usar HTML simples: &lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;h3&gt;...)" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Imagem de destaque</label>
+              <input type="file" name="imagem" class="form-control" accept="image/*">
+              <div style="font-size:0.78rem;color:var(--texto-medio);margin-top:4px">Formatos: JPG, PNG, GIF, WebP. Máximo 5MB.</div>
+            </div>
+            <div style="display:flex;gap:24px;margin-bottom:20px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+                <input type="checkbox" id="form-pub-destaque" name="destaque" value="1" style="width:18px;height:18px;accent-color:var(--laranja)">
+                ⭐ Publicação em Destaque
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+                <input type="checkbox" id="form-pub-publicado" name="publicado" value="1" checked style="width:18px;height:18px;accent-color:var(--laranja)">
+                ✅ Publicado
+              </label>
+            </div>
+            <div style="display:flex;gap:12px">
+              <button type="button" id="btn-guardar-pub" class="btn btn-primary btn-lg" onclick="guardarPublicacao()">💾 Guardar Publicação</button>
+              <button type="button" class="btn btn-secondary" onclick="carregarAdminPagina('publicacoes')">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Utilizadores -->
+      <div class="admin-pagina" id="admin-utilizadores">
+        <div class="admin-titulo">Utilizadores 👥</div>
+        <div style="margin-bottom:16px">
+          <input type="text" id="input-busca-admin-users" class="form-control" placeholder="🔍 Pesquisar utilizadores..." style="max-width:350px">
+        </div>
+        <div class="tabela-wrapper">
+          <div class="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Estado</th>
+                  <th>Registo</th>
+                  <th>Acções</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-utilizadores">
+                <tr><td colspan="6" style="text-align:center;padding:30px">A carregar...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div><!-- /painel-admin -->
+
+<script src="/assets/js/app.js"></script>
+<script>
+  // Relógio em tempo real
+  function atualizarHora() {
+    const el = document.getElementById('hora-atual');
+    if (el) {
+      const agora = new Date();
+      el.textContent = '🕐 ' + agora.toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' }) +
+                       ' · ' + agora.toLocaleDateString('pt-AO', { weekday: 'short', day: 'numeric', month: 'short' });
+    }
+  }
+  atualizarHora();
+  setInterval(atualizarHora, 60000);
+
+  // Atualizar nome no painel admin quando sessão for carregada
+  function abrirAdmin() {
+    if (!estadoApp.sessao || (estadoApp.sessao.role !== 'admin' && estadoApp.sessao.role !== 'editor')) {
+      mostrarToast('Acesso negado. Faça login com uma conta autorizada.', 'erro'); return;
+    }
+    // Mostrar/esconder secções por role
+    if (estadoApp.sessao.role !== 'admin') {
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+    }
+    document.getElementById('admin-user-nome').textContent = estadoApp.sessao.nome;
+    document.getElementById('admin-user-role').textContent = estadoApp.sessao.role.toUpperCase();
+    document.getElementById('painel-admin').classList.add('ativo');
+    document.getElementById('site-principal').style.display = 'none';
+    carregarAdminPagina('dashboard');
+  }
+
+  // Filtrar por categoria nas páginas de lista
+  function setFiltroCategoria(slug, tipo, btn) {
+    estadoApp.filtroCategoria = slug;
+    document.querySelectorAll(`#pagina-${tipo}s .filtro-btn`).forEach(b => b.classList.remove('ativo'));
+    if (btn) btn.classList.add('ativo');
+    carregarLista(tipo === 'noticias' ? 'noticia' : tipo);
+  }
+</script>
+</body>
+</html>
